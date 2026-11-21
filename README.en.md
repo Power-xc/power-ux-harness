@@ -224,7 +224,7 @@ Given a domain, links and a planning doc, it opens every source and tags it with
 </picture>
 
 - **When** — "Polish these error messages", "Every button says OK, what should each say?", "Review our English UI copy"
-- **What it does** — writes errors, buttons, empty states, notifications, confirmation dialogs, permission requests and form labels by Korean and English rules, and builds a glossary so one thing keeps one name. It also finds Korean words that read fine but that people rarely use at work (a literary verb where a plain business term is the norm) with a word list and a bundled script, and replaces them. A settings toggle is named for what happens when it is on, placeholder text is a real example of the expected format, and translation files reuse words that already exist before inventing new ones.
+- **What it does** — writes errors, buttons, empty states, notifications, confirmation dialogs, permission requests and form labels by Korean and English rules, and builds a glossary so one thing keeps one name. It also finds Korean words that read fine but that people rarely use at work (a literary verb where a plain business term is the norm) with a word list and a bundled script, and replaces them. A settings toggle is named for what happens when it is on, placeholder text is a real example of the expected format, and translation files reuse words that already exist before inventing new ones. It notes the state the system has confirmed and the prices and dates first, so nothing unfinished reads as done, and checks each line for fact, intent, voice and format before handing it over.
 - **Aliases** — `@ux write` · `@ux copy-review`
 
 ### ux-review
@@ -314,7 +314,7 @@ Given a domain, links and a planning doc, it opens every source and tags it with
 | Set metrics and guardrails to tell whether the onboarding revamp worked                           | `ux-metrics`       |
 | What confirmation should an AI agent show before sending an email for me?                         | `ux-ai`            |
 
-All 69 request–skill pairs live in [`evals/cases.json`](evals/cases.json). Requests that are easy to confuse with a neighboring skill carry `shouldNotFire`, which pins the boundary.
+All 71 request–skill pairs live in [`evals/cases.json`](evals/cases.json). Requests that are easy to confuse with a neighboring skill carry `shouldNotFire`, which pins the boundary.
 
 ## Install
 

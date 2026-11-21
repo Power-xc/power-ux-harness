@@ -30,18 +30,21 @@ Sources: Apple Human Interface Guidelines "Writing" (updated 2025), Material Des
 
 ## 3. Do not use
 
-| Avoid                                                       | Why                            | Instead                           |
-| ----------------------------------------------------------- | ------------------------------ | --------------------------------- |
-| "An error occurred" alone                                   | No cause, no next step         | What went wrong and how to fix it |
-| "Invalid", "valid", "not valid"                             | Does not say what is wrong     | State the condition               |
-| "This field is required"                                    | No instruction                 | "Enter …"                         |
-| "Oops", "Whoops", "Sorry"                                   | Adds tone, removes information | Remove; give the fix              |
-| "Please" in errors and routine instructions                 | Padding                        | Remove                            |
-| "You forgot to …"                                           | Blame                          | State the instruction             |
-| "successfully"                                              | Filler                         | "Changes saved"                   |
-| "Click here", "Learn more" alone                            | Meaningless out of context     | Name the destination              |
-| OK / Yes on consequential actions                           | Does not name the result       | Specific verb                     |
-| Guilt in decline options ("No, I don't want to save money") | Pressure                       | Neutral decline ("Not now")       |
+| Avoid                                                              | Why                            | Instead                                |
+| ------------------------------------------------------------------ | ------------------------------ | -------------------------------------- |
+| "An error occurred" alone                                          | No cause, no next step         | What went wrong and how to fix it      |
+| "Invalid", "valid", "not valid"                                    | Does not say what is wrong     | State the condition                    |
+| "This field is required"                                           | No instruction                 | "Enter …"                              |
+| "Oops", "Whoops", "Sorry"                                          | Adds tone, removes information | Remove; give the fix                   |
+| "Please" in errors and routine instructions                        | Padding                        | Remove                                 |
+| "You forgot to …"                                                  | Blame                          | State the instruction                  |
+| "successfully"                                                     | Filler                         | "Changes saved"                        |
+| "Click here", "Learn more" alone                                   | Meaningless out of context     | Name the destination                   |
+| OK / Yes on consequential actions                                  | Does not name the result       | Specific verb                          |
+| Guilt in decline options ("No, I don't want to save money")        | Pressure                       | Neutral decline ("Not now")            |
+| "Saved", "Sent" shown before the system confirms it                | False completion               | "Saving…", then "Saved" once confirmed |
+| "We're excited to …", "Hope this helps!"                           | Chatbot padding                | Remove; state what happened            |
+| Promising what the product does not do ("guaranteed", "diagnosis") | Claims the service cannot back | Say what it actually does              |
 
 ## 4. Localization
 
