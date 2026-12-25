@@ -78,7 +78,7 @@
 - **기준으로 판정** — WCAG 2.2 · KWCAG 2.2, 공정위 다크패턴 가이드라인 · 전자상거래법, HEART · SUS 같은 기준과 항목 번호로 PASS · FAIL을 냅니다.
 - **본 것만 판정** — 데모와 운영을 나눠 적고, 확인하지 못한 상태는 판정에 「부분」으로 남깁니다. 운영 화면은 쓰기 · 분석 요청을 막고 봐서 점검이 실제 데이터를 바꾸지 않습니다.
 - **스킬끼리 이어짐** — 모든 스킬이 같은 증거 어휘와 같은 우선순위(P1~P3)를 써서, 한 스킬의 결과를 다음 스킬이 그대로 받습니다.
-- **어느 에이전트에서나** — Claude Code는 플러그인 두 줄, Codex · Cursor · Gemini CLI · Copilot은 `npx` 한 줄로 설치합니다.
+- **어느 에이전트에서나** — Claude Code는 플러그인 두 줄, Codex · Cursor · Gemini CLI · Copilot은 `npx` 한 줄로 설치합니다. 평소에는 이름과 설명만 올라가고(11개 합쳐 1,144자), 본문은 발동할 때만 읽습니다.
 
 ## 흐름
 
@@ -393,7 +393,7 @@ acceptance: 삭제 직후 되돌리기 한 번으로 노트가 같은 자리에 
 | 온보딩 개편이 성공했는지 볼 지표랑 가드레일 정해 줘                                   | `ux-metrics`       |
 | AI 에이전트가 메일을 대신 보내기 전에 어떤 확인 화면이 필요한지 봐 줘                 | `ux-ai`            |
 
-요청과 기대 스킬 71쌍은 [`evals/cases.json`](evals/cases.json)에 있습니다. 옆 스킬과 헷갈리기 쉬운 요청은 `shouldNotFire`로 묶어 경계를 고정해 둡니다.
+요청과 기대 스킬 71쌍은 [`evals/cases.json`](evals/cases.json)에 있습니다. 옆 스킬과 헷갈리기 쉬운 요청은 `shouldNotFire`로 묶어 경계를 고정해 둡니다. 설명만 보고 스킬을 고르게 했을 때 Sonnet과 Haiku 모두 71쌍을 맞혔습니다(v1.6.0, 모델마다 한 번).
 
 ## 설치
 
@@ -402,6 +402,13 @@ acceptance: 삭제 직후 되돌리기 한 번으로 노트가 같은 자리에 
 ```text
 /plugin marketplace add Power-xc/power-ux-harness
 /plugin install power-ux-harness@power-ux-harness
+```
+
+새 버전은 저절로 올라오지 않습니다. 터미널에서 아래 두 줄을 실행하고, 켜 둔 세션에는 `/reload-plugins`를 입력합니다.
+
+```sh
+claude plugin marketplace update power-ux-harness
+claude plugin update power-ux-harness@power-ux-harness
 ```
 
 ### Codex · Cursor · Gemini CLI · GitHub Copilot
@@ -415,7 +422,9 @@ npx github:Power-xc/power-ux-harness --tool both        # .agents/skills와 .cla
 npx github:Power-xc/power-ux-harness --list             # 스킬 목록
 ```
 
-다시 실행해도 같은 파일은 건너뜁니다. 같은 이름인데 내용이 다른 스킬(직접 고친 것 포함)이 있으면 그 스킬 폴더를 통째로 건너뛰고 충돌로 알리며, `--force`일 때만 덮어씁니다. `--dry-run`으로 할 일만 먼저 볼 수 있습니다.
+새 버전이 나오면 같은 명령을 다시 실행합니다. 설치할 때 남긴 기록(`.power-ux-harness.json`)과 비교해 그대로 둔 파일은 새 버전으로 바꾸고, 새 버전에서 빠진 파일은 지웁니다. 직접 고친 스킬과 같은 이름의 다른 스킬은 폴더를 통째로 두고 알리며, `--force`일 때만 덮어씁니다. 링크로 연결한 스킬은 `--force`를 붙여도 그대로 둡니다. `--dry-run`으로 할 일만 먼저 볼 수 있습니다.
+
+v1.5.0까지는 설치 기록이 없었습니다. 그때 설치한 스킬을 고친 적이 없으면 처음 한 번만 `--force`로 올리고, 다음부터는 옵션 없이 실행합니다.
 
 ### 직접 복사
 

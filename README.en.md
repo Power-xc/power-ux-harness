@@ -78,7 +78,7 @@ Each case in the [casebook](skills/ux-benchmark/references/casebook.md) lists it
 - **Verdicts against standards** — WCAG 2.2, KWCAG 2.2, Korea's dark-pattern guideline and e-commerce act, HEART and SUS, with item numbers behind every PASS or FAIL.
 - **Judge only what was seen** — demo and production are recorded separately, states that could not be checked stay on the verdict as "partial", and production is observed with write and analytics requests blocked so a check never changes live data.
 - **Skills hand off to each other** — every skill uses the same evidence labels and the same priorities (P1–P3), so one skill's output is the next skill's input.
-- **Any agent** — two lines for the Claude Code plugin, one `npx` line for Codex, Cursor, Gemini CLI and Copilot.
+- **Any agent** — two lines for the Claude Code plugin, one `npx` line for Codex, Cursor, Gemini CLI and Copilot. Only names and descriptions stay loaded (1,144 characters for all eleven); a skill's body is read when it fires.
 
 The skill files are written in Korean. Agents read them without trouble and answer in the language you ask in, and `ux-writing` carries English UI-copy rules as well as Korean ones. The demo GIFs show Korean UI.
 
@@ -325,6 +325,13 @@ All 71 request–skill pairs live in [`evals/cases.json`](evals/cases.json). Req
 /plugin install power-ux-harness@power-ux-harness
 ```
 
+New versions are not picked up on their own. Run these two lines in a terminal, then type `/reload-plugins` in any open session.
+
+```sh
+claude plugin marketplace update power-ux-harness
+claude plugin update power-ux-harness@power-ux-harness
+```
+
 ### Codex · Cursor · Gemini CLI · GitHub Copilot
 
 Installs into `.agents/skills`, the project location several agents read. Requires Node.js 22 or later.
@@ -336,7 +343,9 @@ npx github:Power-xc/power-ux-harness --tool both        # .agents/skills and .cl
 npx github:Power-xc/power-ux-harness --list             # list the skills
 ```
 
-Re-running skips identical files. If a skill with the same name but different content exists (including one you edited), its whole folder is skipped and reported as a conflict; only `--force` overwrites it. `--dry-run` prints the plan first.
+Run the same command again when a new version is out. The installer keeps a record (`.power-ux-harness.json`), replaces the files you left untouched and removes the ones the new version dropped. A skill you edited, or a different skill with the same name, is left alone as a whole folder and reported; only `--force` overwrites it. Linked skills stay as they are even with `--force`. `--dry-run` prints the plan first.
+
+Versions up to v1.5.0 kept no record. If you never edited those skills, upgrade once with `--force`; after that no option is needed.
 
 ### Copy by hand
 
