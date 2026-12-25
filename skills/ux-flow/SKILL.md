@@ -1,6 +1,6 @@
 ---
 name: ux-flow
-description: "사용자 흐름·정보구조(IA)·화면 목록·상태 정의를 설계한다 — 정상·예외·복구 경로, 화면 ID, 화면×상태 표, 메뉴 깊이. @ux flow|ia에 사용한다. 화면 한 장의 상세 설계는 ux-spec, 이미 만든 화면의 평가는 ux-review를 사용한다."
+description: "사용자 흐름·정보구조(IA)·메뉴 구조·화면 목록을 정상·예외·복구 경로와 함께 설계한다. 화면 한 장의 상세는 ux-spec. @ux flow|ia"
 license: MIT
 ---
 

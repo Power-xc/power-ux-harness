@@ -1,6 +1,6 @@
 ---
 name: ux-review
-description: "화면·흐름과 PR·브랜치·작업 중 변경이 화면을 나쁘게 했는지(변경 리뷰)를 휴리스틱과 관찰 증거로 리뷰하고, 알림·입력·로딩 패턴이 쓰임에 맞는지 판정해 패턴·상태·문구까지 적은 수정안을 낸다. @ux review|funnel에 사용한다. 접근성 기준 감사는 ux-a11y, 기만 패턴·규제 점검은 ux-dark-patterns, 문구만 쓰는 요청은 ux-writing을 사용한다."
+description: "만든 화면·흐름과 PR·브랜치 변경을 휴리스틱과 관찰 증거로 리뷰해 수정안을 낸다. 알림·입력·로딩·빈 화면이 상황에 맞는지 판정, 코드의 시각 디테일 스캔. @ux review|funnel"
 license: MIT
 ---
 

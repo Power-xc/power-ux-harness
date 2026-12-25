@@ -110,8 +110,23 @@ test('README에 스킬 id가 빠지면 FAIL한다', () => {
 });
 
 test('비밀값 형태 문자열은 FAIL한다', () => {
-  const secret = 'ghp_' + 'a'.repeat(36);
-  assertFails((f) => ({ ...f, 'notes.txt': `token ${secret}\n` }), /notes\.txt: 1행: 비밀값 형태/);
+  for (const prefix of ['ghp_', 'gho_', 'ASIA', 'AIza', 'glpat-', 'sk_live_', 'whsec_', 'npm_', 'hf_', 'figd_', 'sb_secret_']) {
+    const secret = prefix + 'A1'.repeat(20);
+    assertFails((f) => ({ ...f, 'notes.txt': `token ${secret}\n` }), /notes\.txt: 1행: 비밀값 형태/);
+  }
+});
+
+test('160자를 넘는 description은 FAIL한다', () => {
+  const long = skillMd('ux-a').replace('ux-a 설명이다.', '가'.repeat(161));
+  assertFails((f) => ({ ...f, 'skills/ux-a/SKILL.md': long }), /description이 161자로 160자를 넘는다/);
+});
+
+test('모르는 옵션과 없는 폴더는 검사하지 않고 종료 2로 멈춘다', () => {
+  for (const args of [['--rot', '.'], ['--root'], ['--root', '/no/such/dir'], ['skills']]) {
+    const r = spawnSync(process.execPath, [SCRIPT, ...args], { encoding: 'utf8' });
+    assert.equal(r.status, 2, args.join(' '));
+    assert.doesNotMatch(r.stdout, /PASS/);
+  }
 });
 
 test('200줄을 넘으면 FAIL한다', () => {

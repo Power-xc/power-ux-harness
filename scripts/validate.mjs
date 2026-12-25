@@ -5,12 +5,15 @@ import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const SKILL_ID = /^ux-[a-z0-9]+(-[a-z0-9]+)*$/;
+const PREFIX = "ux";
+const SKILL_ID = new RegExp(`^${PREFIX}-[a-z0-9]+(-[a-z0-9]+)*$`);
+const SKILL_REF = new RegExp(`\`(${PREFIX}-[a-z0-9-]+)\``, "g");
 const CASE_ID = /^[a-z0-9][a-z0-9-]{0,63}$/;
 const FRONTMATTER_KEYS = ["name", "description", "license", "metadata"];
 const CASE_KEYS = ["id", "prompt", "expectSkill", "shouldNotFire", "why"];
 const REQUIRED_H2 = ["Trigger", "Input", "Process", "Output", "Hard Gates", "Skill Chaining", "Constraints"];
-const MAX_DESCRIPTION = 300;
+const MAX_DESCRIPTION = 160;
+const USAGE_ERROR_CODE = 2;
 const MAX_LINES = 200;
 const MAX_WORDS = 1100;
 const MIN_POSITIVE_CASES = 2;
@@ -25,9 +28,12 @@ const HYGIENE_RULES = [
   { re: /\/home\/[^/\s]+\//, msg: "사용자 홈 절대 경로" }, // validate-allow
   { re: /C:\\Users\\/, msg: "사용자 홈 절대 경로" }, // validate-allow
   { re: /\bsk-[A-Za-z0-9_-]{20,}/, msg: "비밀값 형태" }, // validate-allow
-  { re: /\bghp_[A-Za-z0-9]{30,}/, msg: "비밀값 형태" }, // validate-allow
+  { re: /\bgh[opusr]_[A-Za-z0-9]{30,}/, msg: "비밀값 형태" }, // validate-allow
   { re: /github_pat_/, msg: "비밀값 형태" }, // validate-allow
-  { re: /\bAKIA[0-9A-Z]{16}/, msg: "비밀값 형태" }, // validate-allow
+  { re: /\b(AKIA|ASIA)[0-9A-Z]{16}/, msg: "비밀값 형태" }, // validate-allow
+  { re: /\bAIza[\w-]{35}/, msg: "비밀값 형태" }, // validate-allow
+  { re: /\bglpat-[\w-]{20,}/, msg: "비밀값 형태" }, // validate-allow
+  { re: /\b([sr]k_live|whsec|npm|hf|figd|sbp|sb_secret)_[\w-]{20,}/, msg: "비밀값 형태" }, // validate-allow
   { re: /\bxox[baprs]-/, msg: "비밀값 형태" }, // validate-allow
   { re: /-----BEGIN [A-Z ]*PRIVATE KEY-----/, msg: "비밀값 형태" }, // validate-allow
   { re: /co-authored-by/i, msg: "도구 표기" }, // validate-allow
@@ -42,8 +48,10 @@ const readText = (path) => readFileSync(path, "utf8");
 
 function parseArgs(argv) {
   const defaultRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-  const i = argv.indexOf("--root");
-  return { root: i >= 0 && argv[i + 1] ? resolve(argv[i + 1]) : defaultRoot };
+  if (argv.length === 0) return { root: defaultRoot };
+  if (argv.length === 2 && argv[0] === "--root" && existsSync(argv[1])) return { root: resolve(argv[1]) };
+  console.error("사용법: node scripts/validate.mjs [--root <저장소 폴더>]");
+  process.exit(USAGE_ERROR_CODE);
 }
 
 function walk(dir, out = []) {
@@ -113,7 +121,7 @@ function listSkills(root) {
 
 function checkSkillFolders(ctx) {
   for (const id of ctx.skills) {
-    if (!SKILL_ID.test(id)) ctx.fail(`skills/${id}`, "폴더 이름은 ux-로 시작하는 소문자 kebab-case여야 한다");
+    if (!SKILL_ID.test(id)) ctx.fail(`skills/${id}`, `폴더 이름은 ${PREFIX}-로 시작하는 소문자 kebab-case여야 한다`);
     if (!existsSync(join(ctx.root, "skills", id, "SKILL.md"))) {
       ctx.fail(`skills/${id}`, "SKILL.md가 없다");
     }
@@ -216,7 +224,7 @@ function checkSkillReferences(ctx) {
   });
   for (const file of targets) {
     for (const { text, line } of linesOutsideFences(readText(file))) {
-      for (const m of text.matchAll(/`(ux-[a-z0-9-]+)`/g)) {
+      for (const m of text.matchAll(SKILL_REF)) {
         if (!ctx.skills.includes(m[1])) ctx.fail(ctx.rel(file), `${line}행: 존재하지 않는 스킬 \`${m[1]}\` 참조`);
       }
     }

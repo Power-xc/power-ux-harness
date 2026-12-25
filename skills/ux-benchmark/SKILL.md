@@ -1,6 +1,6 @@
 ---
 name: ux-benchmark
-description: "서비스의 규모·사업 방식·타깃·연령·사용 상황을 맥락 카드로 정리하고, 같은 상황을 푼 비슷한 서비스와 다른 업계 사례를 직접 열어 왜 거기서 통했는지 뽑은 뒤, 우리 맥락에 맞는 기본안과 예외 상황별 안을 제안한다. @ux benchmark|context에 사용한다. 후보안을 페르소나로 걸러 내는 일은 ux-simulate, 만든 화면 평가는 ux-review를 사용한다."
+description: "비슷한 서비스가 같은 상황(연령·사용 환경·예외)을 어떻게 풀었는지 직접 열어 찾고, 통한 이유를 따져 우리 맥락에 맞는 안을 제안한다. @ux benchmark|context"
 license: MIT
 ---
 

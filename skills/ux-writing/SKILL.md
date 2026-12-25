@@ -1,6 +1,6 @@
 ---
 name: ux-writing
-description: "제품 화면의 UX 문구를 쓰고 점검한다 — 오류·버튼·빈 상태·알림·확인 대화상자·온보딩·권한 요청·폼 라벨, 한국어(해요체)와 영어 규칙, 용어 일관성, 실무에서 잘 쓰지 않는 낱말(AI 말투) 점검. @ux write|copy-review에 사용한다. 알림 패턴 선택은 ux-review, 광고·랜딩 카피는 다루지 않는다."
+description: "제품 화면 문구를 쓰고 다듬는다: 오류·버튼·빈 상태·알림·확인 창·온보딩·권한 요청·폼 라벨, 해요체와 영어 규칙, AI 말투 빼기. @ux write|copy-review"
 license: MIT
 ---
 

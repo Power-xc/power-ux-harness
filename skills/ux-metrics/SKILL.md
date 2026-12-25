@@ -1,6 +1,6 @@
 ---
 name: ux-metrics
-description: "UX 성공을 재는 지표를 설계한다 — HEART와 목표·신호·지표, 가드레일, SUS·과제 성공률, 이벤트 명세, A/B 실험 계획과 미리 정한 판단 규칙. @ux metrics|experiment에 사용한다. 사용자 인터뷰·사용성 테스트 설계는 ux-research, 화면 평가는 ux-review를 사용한다."
+description: "UX 성공 지표 설계: HEART, 목표·신호·지표, 가드레일, 이벤트 명세, A/B 실험과 미리 정한 판단 규칙. @ux metrics|experiment"
 license: MIT
 ---
 

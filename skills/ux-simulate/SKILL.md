@@ -1,6 +1,6 @@
 ---
 name: ux-simulate
-description: "도메인·링크·기획서를 받아 자료를 직접 열어 조사하고, 출처 붙은 합성 페르소나로 후보 UX안을 인지적 워크스루로 시뮬레이션해 가장 덜 막히는 안과 실제 사용자 검증 계획을 낸다. @ux simulate|discover에 사용한다. 실제 사용자 인터뷰·테스트 설계는 ux-research, 만든 화면 평가는 ux-review를 사용한다."
+description: "기획서·링크로 출처 있는 합성(가상) 페르소나를 만들어 후보 UX안을 미리 돌려 보고 가장 덜 막히는 안과 검증 계획을 낸다. @ux simulate|discover"
 license: MIT
 ---
 

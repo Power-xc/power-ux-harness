@@ -1,6 +1,6 @@
 ---
 name: ux-research
-description: "사용자 리서치를 설계하고 정리한다 — 질문에 맞는 방법 선택, 인터뷰 가이드, 사용성 테스트 과제, 모집 조건, 결과 종합과 결정. @ux research|interview|usability-test에 사용한다. 실제 사용자 없이 자료·가상 페르소나로 미리 보는 일은 ux-simulate, 만든 화면 평가는 ux-review, 수치 지표는 ux-metrics를 사용한다."
+description: "실제 사용자 리서치의 방법 선택, 인터뷰·사용성 테스트 대본과 과제, 모집 조건, 녹취 정리와 결정. 왜 그만두는지 알아볼 조사 계획도 맡는다. @ux research|interview|usability-test"
 license: MIT
 ---
 
