@@ -46,7 +46,7 @@ test("「-ㄴ다」로 걸리는 동사는 「-ㅂ니다」로 써도 걸린다"
     .filter(({ re, stem }) => stem && present(stem, FINAL.n, "다", "는다").search(re) >= 0);
   assert.ok(verbs.length >= 40, `동사 항목 ${verbs.length}개`);
   for (const { id, re, stem } of verbs) {
-    const formal = present(stem, FINAL.b, "니다", "습니다");
+    const formal = `공을 ${present(stem, FINAL.b, "니다", "습니다")}`;
     assert.ok(formal.search(re) >= 0, `${id}: 「${formal}」를 놓친다`);
   }
 });
