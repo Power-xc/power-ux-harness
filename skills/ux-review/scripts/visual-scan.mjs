@@ -2,9 +2,9 @@
 // visual-scan-disable-file: 규칙 예시 문자열이 있어 스캐너가 이 파일을 건너뛴다
 // 코드에서 시각 디테일 단서(글자·색·배치·표면·접근성·문구)를 찾아 `파일:줄`로 낸다. 의존성 없음.
 // 기준 문서는 규칙마다 doc 에 이름으로 적는다. 단서는 확정이 아니므로 맥락을 보고 판정한다.
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { readFileSync, readdirSync, realpathSync, statSync } from "node:fs";
 import { extname, join, resolve } from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 import { parseBlocks, styleLines } from "./visual-scan-rules/css-blocks.mjs";
 import { RULES } from "./visual-scan-rules/index.mjs";
 
@@ -233,7 +233,16 @@ function main(argv) {
   return results.some((r) => r.level === "error") ? 1 : 0;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+// 스킬 폴더를 링크로 연결하면 argv 는 링크 경로다. 실제 경로로 비교하지 않으면 검사 없이 종료 코드 0으로 끝난다.
+function isMain() {
+  try {
+    return realpathSync(fileURLToPath(import.meta.url)) === realpathSync(process.argv[1]);
+  } catch {
+    return false;
+  }
+}
+
+if (isMain()) {
   try {
     process.exitCode = main(process.argv.slice(2));
   } catch (error) {

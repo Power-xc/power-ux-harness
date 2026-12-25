@@ -213,7 +213,13 @@ function parseArgs(argv) {
 function run(argv) {
   const opts = parseArgs(argv);
   if (opts.help) return console.log(USAGE);
-  const image = decodePng(readFileSync(opts.file));
+  let png;
+  try {
+    png = readFileSync(opts.file);
+  } catch (e) {
+    throw new UsageError(`${opts.file}: 읽을 수 없다 (${e.code ?? e.message})`);
+  }
+  const image = decodePng(png);
   const [x, y, width, height] = opts.numbers.length ? opts.numbers : [0, 0, image.width, image.height];
   const result = measureBox(image, { x, y, width, height }, opts.edge);
   const required = opts.large ? LARGE_RATIO : NORMAL_RATIO;

@@ -111,3 +111,9 @@ test('상자가 이미지 밖이면 사용법 오류로 끝난다', () => {
   assert.equal(code, 2);
   assert.match(out, /이미지\(96×48\) 밖/);
 });
+
+test('없는 파일은 내부 오류가 아니라 사용법 오류로 끝난다', () => {
+  const { code, out } = measure(join(dir, 'none.png'));
+  assert.equal(code, 2);
+  assert.match(out, /none\.png: 읽을 수 없다 \(ENOENT\)/);
+});

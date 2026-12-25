@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { after, test } from "node:test";
@@ -294,6 +294,15 @@ test("첫 5줄 주석에 visual-scan-disable-file 이 있는 파일은 건너뛰
   assert.deepEqual([...new Set(jsonRun([join(dir, "disable")]).map((f) => f.file))], [late, on].sort());
   assert.match(run([join(dir, "disable")]).stdout, /파일 2개 검사, 1개 끔/);
   assert.doesNotMatch(run([on]).stdout, /끔/);
+});
+
+test("링크로 연결한 폴더에서 불러도 검사한다", () => {
+  symlinkSync(join(ROOT, "skills", "ux-review"), join(dir, "linked"));
+  const file = put(dir, "linked-target.tsx", "<div tabIndex={3}>x</div>\n");
+  const script = join(dir, "linked", "scripts", "visual-scan.mjs");
+  const linked = spawnSync(process.execPath, [script, file], { cwd: dir, encoding: "utf8" });
+  assert.equal(linked.stdout, run([file]).stdout);
+  assert.match(linked.stdout, /파일 1개 검사/);
 });
 
 test("이 저장소의 visual-scan 규칙 파일에서는 error 가 나오지 않는다", () => {
