@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // 화면 문구·문서에서 실무에서 잘 쓰지 않는 낱말을 찾아 바꿀 말과 함께 낸다. 의존성 없음.
 // 낱말 목록은 ../references/plain-korean.json, 사람이 읽는 표는 plain-korean.md(--render 로 생성).
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 
 const USAGE = `사용법: node wording.mjs <파일…> [--level error|warn|info] [--json]
        node wording.mjs --render | --check-render
@@ -40,6 +40,7 @@ function compile(item, label) {
   }
   if (!LEVELS.includes(item.level)) throw new Error(`${item.id}: level 은 ${LEVELS.join("|")} 중 하나다`);
   if (!Array.isArray(item.suggest)) throw new Error(`${item.id}: suggest 는 배열이다`);
+  if (item.per !== undefined && !(item.per > 0)) throw new Error(`${item.id}: per 는 1,000어절당 횟수(양수)다`);
   return { ...item, re: new RegExp(item.match, "giu") };
 }
 
@@ -101,8 +102,11 @@ function scanEntries(lines, entries) {
   return found;
 }
 
+const wordCount = (lines) => lines.reduce((sum, line) => sum + (line.match(/\S*[가-힣A-Za-z0-9]\S*/g)?.length ?? 0), 0);
+
 function scanDocRules(lines, docRules) {
   const found = [];
+  const words = wordCount(lines);
   for (const rule of docRules) {
     const perLine = lines.map((line) => [...line.matchAll(rule.re)]);
     if (rule.kind === "line-count") {
@@ -112,7 +116,8 @@ function scanDocRules(lines, docRules) {
       continue;
     }
     const total = perLine.reduce((sum, ms) => sum + ms.length, 0);
-    if (total < rule.min) continue;
+    // per 가 있으면 1,000어절당 횟수도 넘어야 한다 — 긴 글에서 몇 번 쓴 것은 징후가 아니다
+    if (total < rule.min || (rule.per && (total * 1000) / words < rule.per)) continue;
     const first = perLine.findIndex((ms) => ms.length > 0);
     found.push(finding(rule, first + 1, perLine[first][0].index + 1, `${total}회`));
   }
@@ -239,7 +244,16 @@ function main(argv) {
   return results.some((r) => r.level === "error") ? 1 : 0;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+// 스킬 폴더를 링크로 연결하면 argv 는 링크 경로다. 실제 경로로 비교하지 않으면 검사 없이 종료 코드 0으로 끝난다.
+function isMain() {
+  try {
+    return realpathSync(fileURLToPath(import.meta.url)) === realpathSync(process.argv[1]);
+  } catch {
+    return false;
+  }
+}
+
+if (isMain()) {
   try {
     process.exitCode = main(process.argv.slice(2));
   } catch (error) {

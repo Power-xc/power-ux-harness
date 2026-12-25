@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { after, test } from "node:test";
@@ -29,6 +29,25 @@ test("낱말 목록의 모든 항목은 걸리는 예문과 걸리지 않는 예
     assert.ok(rule.examples?.bad?.length >= 1 && rule.examples?.ok?.length >= 1, `${rule.id}: 예문이 없다`);
     for (const bad of rule.examples.bad) assert.ok(ids(bad).includes(rule.id), `${rule.id}: 걸려야 한다 — ${bad}`);
     for (const ok of rule.examples.ok) assert.ok(!ids(ok).includes(rule.id), `${rule.id}: 걸리면 안 된다 — ${ok}`);
+  }
+});
+
+const FINAL = { none: 0, n: 4, l: 8, b: 17 };
+const present = (stem, final, open, closed) => {
+  const code = stem.charCodeAt(stem.length - 1);
+  const own = (code - 0xac00) % 28;
+  const isOpen = own === FINAL.none || own === FINAL.l;
+  return isOpen ? stem.slice(0, -1) + String.fromCharCode(code - own + final) + open : stem + closed;
+};
+
+test("「-ㄴ다」로 걸리는 동사는 「-ㅂ니다」로 써도 걸린다", () => {
+  const verbs = lexicon.entries
+    .map(({ id, avoid, re }) => ({ id, re, stem: avoid.match(/^([가-힣\s]+)다(?=$|[\s·(])/)?.[1] }))
+    .filter(({ re, stem }) => stem && present(stem, FINAL.n, "다", "는다").search(re) >= 0);
+  assert.ok(verbs.length >= 40, `동사 항목 ${verbs.length}개`);
+  for (const { id, re, stem } of verbs) {
+    const formal = present(stem, FINAL.b, "니다", "습니다");
+    assert.ok(formal.search(re) >= 0, `${id}: 「${formal}」를 놓친다`);
   }
 });
 
@@ -66,6 +85,22 @@ test("코드 파일은 한글이 있는 줄만 보고 문자열 안의 문구를
 test("남발 규칙은 한 파일에 3회부터 한 건으로 알린다", () => {
   assert.equal(ids("검사를 통해 확인한다").length, 0);
   assert.deepEqual(ids("검사를 통해 본다. 설정을 통해 바꾼다. 로그를 통해 찾는다."), ["ko-doc-tonghae"]);
+});
+
+test("대구는 긴 글에서 몇 번 쓴 것으로는 걸리지 않는다", () => {
+  const contrast = "속도가 아니라 정확도다. 도구가 아니라 습관이다. 화면이 아니라 흐름이다.";
+  assert.deepEqual(ids(contrast), ["ko-doc-contrast"]);
+  assert.deepEqual(ids(`${contrast}\n${"버튼을 누르면 화면이 열린다.\n".repeat(500)}`), []);
+});
+
+test("링크로 연결한 폴더에서 불러도 검사한다", () => {
+  symlinkSync(join(dirname(SCRIPT), ".."), join(dir, "linked"));
+  const script = join(dir, "linked", "scripts", "wording.mjs");
+  const result = spawnSync(process.execPath, [script, file("linked.md", "팀을 꾸려 일을 나눈다\n")], {
+    cwd: dir,
+    encoding: "utf8",
+  });
+  assert.equal(result.status, 1, result.stdout + result.stderr);
 });
 
 test("오류 등급이 있으면 종료 코드 1, 경고만 있으면 0 이다", () => {
